@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quel est ton style émotionnel en relation ?</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf7f2;
+    --beige: #f0e9de;
+    --beige-mid: #e0d4c4;
+    --rose: #e8c4c0;
+    --rose-deep: #c9908a;
+    --rose-pale: #f5e8e6;
+    --taupe: #9c8878;
+    --ink: #3a2e28;
+    --ink-light: #6b5a50;
+    --white: #fffefb;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 500px; height: 500px;
+    top: -120px; right: -160px;
+    background: radial-gradient(circle, rgba(232,196,192,0.35) 0%, transparent 70%);
+  }
+  body::after {
+    width: 400px; height: 400px;
+    bottom: -100px; left: -120px;
+    background: radial-gradient(circle, rgba(201,144,138,0.18) 0%, transparent 70%);
+  }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .screen { display: none; width: 100%; max-width: 560px; animation: fadeUp 0.5s cubic-bezier(.4,0,.2,1) forwards; }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Card shell ── */
+  .card {
+    background: var(--white);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 8px 60px rgba(58,46,40,0.08), 0 2px 12px rgba(58,46,40,0.04);
+    position: relative;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--rose), var(--rose-deep), var(--rose));
+  }
+
+  /* ── Intro ── */
+  .intro-body {
+    padding: 56px 44px 48px;
+    text-align: center;
+  }
+  .petal { font-size: 2.4rem; display: block; margin-bottom: 18px; animation: float 4s ease-in-out infinite; }
+  @keyframes float {
+    0%,100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-8px) rotate(3deg); }
+  }
+  .eyebrow {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.26em;
+    text-transform: uppercase; color: var(--rose-deep); margin-bottom: 12px;
+  }
+  .intro-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.9rem, 5vw, 2.6rem);
+    font-weight: 300; line-height: 1.25; margin-bottom: 16px;
+  }
+  .intro-title em { font-style: italic; color: var(--rose-deep); }
+  .intro-desc {
+    font-size: 0.93rem; line-height: 1.8; color: var(--ink-light);
+    max-width: 380px; margin: 0 auto 30px;
+  }
+  .pills { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 36px; }
+  .pill {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--taupe);
+    background: var(--beige); padding: 6px 14px; border-radius: 99px;
+  }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--ink); color: var(--cream);
+    border: none; border-radius: 14px; padding: 15px 38px;
+    font-family: 'Jost', sans-serif; font-size: 13px;
+    font-weight: 400; letter-spacing: 0.08em;
+    cursor: pointer; transition: all 0.22s;
+    box-shadow: 0 4px 20px rgba(58,46,40,0.18);
+  }
+  .btn-primary:hover { background: var(--rose-deep); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(201,144,138,0.32); }
+
+  /* ── Quiz ── */
+  .quiz-body { padding: 40px 44px 36px; }
+
+  .progress-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .q-label { font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--taupe); }
+  .q-frac { font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-style: italic; color: var(--rose-deep); }
+  .prog-track { height: 4px; background: var(--beige); border-radius: 99px; margin-bottom: 32px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--rose), var(--rose-deep)); border-radius: 99px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+
+  /* question number badge */
+  .q-number-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rose-deep);
+    background: var(--rose-pale);
+    padding: 5px 12px;
+    border-radius: 99px;
+    margin-bottom: 14px;
+  }
+  .q-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--rose-deep); }
+
+  .q-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.2rem, 3vw, 1.55rem);
+    font-weight: 400; line-height: 1.45;
+    color: var(--ink); margin-bottom: 26px;
+  }
+
+  /* ── ABC Options ── */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+
+  .opt-btn {
+    display: flex; align-items: center; gap: 0;
+    background: var(--cream);
+    border: 1.5px solid var(--beige-mid);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(.4,0,.2,1);
+    overflow: hidden;
+    text-align: left;
+    width: 100%;
+    color: var(--ink);
+    font-family: 'Jost', sans-serif;
+  }
+  .opt-btn:hover:not(.selected) {
+    border-color: var(--rose);
+    background: var(--rose-pale);
+    transform: translateX(4px);
+  }
+  .opt-btn.selected {
+    border-color: var(--rose-deep);
+    background: linear-gradient(135deg, #fdf0ee, #f9ebe9);
+    transform: translateX(4px);
+  }
+
+  .opt-letter-box {
+    width: 44px;
+    min-width: 44px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    font-style: italic;
+    color: var(--taupe);
+    background: var(--beige);
+    border-right: 1.5px solid var(--beige-mid);
+    transition: all 0.22s;
+    flex-shrink: 0;
+  }
+  .opt-btn.selected .opt-letter-box {
+    background: var(--rose-deep);
+    color: white;
+    border-right-color: var(--rose-deep);
+  }
+
+  .opt-label {
+    padding: 14px 16px;
+    font-size: 0.91rem;
+    line-height: 1.5;
+    font-weight: 300;
+    flex: 1;
+  }
+
+  /* Next btn */
+  .quiz-footer { display: flex; justify-content: flex-end; }
+  .btn-next {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--ink); color: var(--cream);
+    border: none; border-radius: 12px; padding: 13px 30px;
+    font-family: 'Jost', sans-serif; font-size: 13px;
+    font-weight: 400; letter-spacing: 0.07em;
+    cursor: pointer; transition: all 0.22s;
+    opacity: 0.3; pointer-events: none;
+    box-shadow: 0 4px 16px rgba(58,46,40,0.1);
+  }
+  .btn-next.ready { opacity: 1; pointer-events: all; }
+  .btn-next.ready:hover { background: var(--rose-deep); transform: translateY(-2px); box-shadow: 0 6px 22px rgba(201,144,138,0.28); }
+
+  /* ── Result ── */
+  .result-banner {
+    padding: 52px 44px 40px;
+    text-align: center;
+    position: relative;
+  }
+  .result-banner.protecteur { background: linear-gradient(160deg, #f0e6db, #f7ede4, #efe4da); }
+  .result-banner.intense    { background: linear-gradient(160deg, #f5e6e8, #faeaea, #f0dfe2); }
+  .result-banner.libre      { background: linear-gradient(160deg, #e8eef5, #edf2f9, #e5eeea); }
+
+  .res-emoji { font-size: 2.8rem; display: block; margin-bottom: 14px; animation: float 4s ease-in-out infinite; }
+  .res-eyebrow { font-size: 10px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; color: var(--taupe); margin-bottom: 10px; }
+  .res-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    font-weight: 300; line-height: 1.2; color: var(--ink); margin-bottom: 12px;
+  }
+  .res-title strong { font-weight: 600; font-style: italic; }
+  .res-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; font-style: italic;
+    color: var(--ink-light); max-width: 360px; margin: 0 auto;
+    line-height: 1.65;
+  }
+
+  .result-body { padding: 40px 44px 44px; }
+
+  .sec-label {
+    font-size: 10px; font-weight: 500; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--rose-deep); margin-bottom: 12px;
+  }
+
+  .res-desc { font-size: 0.93rem; line-height: 1.8; color: var(--ink-light); margin-bottom: 32px; }
+
+  /* Forces row */
+  .forces-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+  .force-chip {
+    display: flex; align-items: center; gap: 7px;
+    background: var(--beige); border-radius: 99px;
+    padding: 8px 16px; font-size: 0.88rem; color: var(--ink);
+  }
+  .force-chip::before { content: '✦'; font-size: 0.6rem; color: var(--rose-deep); }
+
+  /* Défi + Conseil */
+  .defi-box {
+    background: var(--rose-pale);
+    border-left: 3px solid var(--rose-deep);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+  }
+  .defi-box .box-title { font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rose-deep); margin-bottom: 6px; }
+  .defi-box p { font-size: 0.92rem; line-height: 1.65; color: var(--ink); }
+
+  .conseil-box {
+    background: var(--beige);
+    border-left: 3px solid var(--taupe);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin-bottom: 36px;
+  }
+  .conseil-box .box-title { font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--taupe); margin-bottom: 6px; }
+  .conseil-box p { font-size: 0.92rem; line-height: 1.65; color: var(--ink-light); }
+
+  .result-footer { text-align: center; }
+  .btn-restart {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--taupe);
+    border: 1.5px solid var(--beige-mid); border-radius: 12px;
+    padding: 12px 26px; font-family: 'Jost', sans-serif; font-size: 13px;
+    font-weight: 400; letter-spacing: 0.06em; cursor: pointer; transition: all 0.22s;
+  }
+  .btn-restart:hover { border-color: var(--rose-deep); color: var(--rose-deep); }
+
+  /* Transition */
+  .q-out { animation: qOut 0.22s ease forwards; }
+  @keyframes qOut { to { opacity: 0; transform: translateX(-16px); } }
+  .q-in { animation: qIn 0.32s 0.1s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes qIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+
+  @media (max-width: 500px) {
+    .intro-body, .quiz-body { padding: 40px 24px 36px; }
+    .result-banner { padding: 40px 24px 36px; }
+    .result-body { padding: 32px 24px 36px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="card">
+      <div class="intro-body">
+        <span class="petal">🌸</span>
+        <div class="eyebrow">Test de personnalité</div>
+        <h1 class="intro-title">Quel est ton style<br><em>émotionnel en relation ?</em></h1>
+        <p class="intro-desc">10 questions pour découvrir comment tu aimes, comment tu ressens, et ce dont tu as vraiment besoin dans une relation.</p>
+        <div class="pills">
+          <span class="pill">10 questions</span>
+          <span class="pill">3 profils</span>
+          <span class="pill">~2 minutes</span>
+        </div>
+        <button class="btn-primary" onclick="startQuiz()">Commencer →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="card">
+      <div class="quiz-body">
+        <div class="progress-row">
+          <span class="q-label">Question <span id="q-num">1</span></span>
+          <span class="q-frac"><span id="q-cur">1</span> / 10</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:10%"></div></div>
+
+        <div id="q-wrap">
+          <div class="q-number-badge"><span class="q-dot"></span><span id="q-badge-num">01</span></div>
+          <p class="q-text" id="q-text"></p>
+          <div class="options" id="options"></div>
+        </div>
+
+        <div class="quiz-footer">
+          <button class="btn-next" id="btn-next" onclick="nextQ()">Suivant →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="card">
+      <div class="result-banner" id="res-banner">
+        <span class="res-emoji" id="res-emoji"></span>
+        <div class="res-eyebrow">Ton profil émotionnel</div>
+        <h2 class="res-title" id="res-title"></h2>
+        <p class="res-tagline" id="res-tagline"></p>
+      </div>
+      <div class="result-body">
+        <div class="sec-label">Qui tu es en relation</div>
+        <p class="res-desc" id="res-desc"></p>
+
+        <div class="sec-label">Tes forces</div>
+        <div class="forces-row" id="res-forces"></div>
+
+        <div class="defi-box">
+          <div class="box-title">⚡ Ton défi</div>
+          <p id="res-defi"></p>
+        </div>
+        <div class="conseil-box">
+          <div class="box-title">💡 Conseil bien-être</div>
+          <p id="res-conseil"></p>
+        </div>
+
+        <div class="result-footer">
+          <button class="btn-restart" onclick="restart()">↺ Recommencer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    text: "Quand quelqu'un me plaît…",
+    options: [
+      { letter: "A", text: "Je prends mon temps avant de m'ouvrir", p: "A" },
+      { letter: "B", text: "Je ressens tout très vite et intensément", p: "B" },
+      { letter: "C", text: "Je reste détaché(e) au début", p: "C" },
+    ]
+  },
+  {
+    text: "Dans une relation, j'ai surtout besoin de…",
+    options: [
+      { letter: "A", text: "Sécurité et stabilité", p: "A" },
+      { letter: "B", text: "Passion et connexion profonde", p: "B" },
+      { letter: "C", text: "Liberté et espace", p: "C" },
+    ]
+  },
+  {
+    text: "Quand je suis blessé(e)…",
+    options: [
+      { letter: "A", text: "Je me referme", p: "A" },
+      { letter: "B", text: "Je ressens tout très fort", p: "B" },
+      { letter: "C", text: "Je prends de la distance", p: "C" },
+    ]
+  },
+  {
+    text: "Mon plus grand défi en amour…",
+    options: [
+      { letter: "A", text: "Faire confiance", p: "A" },
+      { letter: "B", text: "Gérer mes émotions", p: "B" },
+      { letter: "C", text: "M'engager totalement", p: "C" },
+    ]
+  },
+  {
+    text: "Je préfère une relation…",
+    options: [
+      { letter: "A", text: "Stable et rassurante", p: "A" },
+      { letter: "B", text: "Intense et fusionnelle", p: "B" },
+      { letter: "C", text: "Légère et fluide", p: "C" },
+    ]
+  },
+  {
+    text: "Quand l'autre s'éloigne…",
+    options: [
+      { letter: "A", text: "Je m'inquiète mais je n'ose pas trop le montrer", p: "A" },
+      { letter: "B", text: "Je ressens un manque fort", p: "B" },
+      { letter: "C", text: "Je prends aussi mes distances", p: "C" },
+    ]
+  },
+  {
+    text: "J'exprime mes émotions…",
+    options: [
+      { letter: "A", text: "Avec difficulté", p: "A" },
+      { letter: "B", text: "Très facilement", p: "B" },
+      { letter: "C", text: "Seulement si nécessaire", p: "C" },
+    ]
+  },
+  {
+    text: "Mon rapport à l'engagement…",
+    options: [
+      { letter: "A", text: "Je veux être sûr(e) avant de m'engager", p: "A" },
+      { letter: "B", text: "Je m'investis rapidement", p: "B" },
+      { letter: "C", text: "Je prends mon temps", p: "C" },
+    ]
+  },
+  {
+    text: "Dans un conflit…",
+    options: [
+      { letter: "A", text: "J'évite ou je garde pour moi", p: "A" },
+      { letter: "B", text: "Je réagis à chaud", p: "B" },
+      { letter: "C", text: "Je préfère m'éloigner", p: "C" },
+    ]
+  },
+  {
+    text: "Mon idéal amoureux…",
+    options: [
+      { letter: "A", text: "Me sentir en sécurité", p: "A" },
+      { letter: "B", text: "Vivre une connexion intense", p: "B" },
+      { letter: "C", text: "Garder mon indépendance", p: "C" },
+    ]
+  },
+];
+
+const PROFILES = {
+  A: {
+    banner: "protecteur",
+    emoji: "💗",
+    title: "Le Cœur <strong>Protecteur</strong>",
+    tagline: "« Tu aimes avec prudence — et quand tu t'ouvres, c'est sincère et profond. »",
+    desc: "Tu es quelqu'un de prudent émotionnellement. Tu ne donnes pas ta confiance facilement, mais quand tu le fais, c'est sincère et profond. Ta sensibilité est réelle, tu la protèges simplement avec soin.",
+    forces: ["Loyal(e)", "Stable", "Fiable"],
+    defi: "Tu peux parfois te fermer par peur d'être blessé(e), même avec des personnes qui méritent ta confiance.",
+    conseil: "Apprends à t'ouvrir progressivement sans attendre la certitude absolue. La vulnérabilité n'est pas une faiblesse, c'est du courage."
+  },
+  B: {
+    banner: "intense",
+    emoji: "🔥",
+    title: "L'Âme <strong>Intense</strong>",
+    tagline: "« Tu vis tes émotions en grand — et c'est ta plus belle force. »",
+    desc: "Tu vis tes émotions à fond. Quand tu aimes, tu t'investis complètement. Cette profondeur te rend magnétique et mémorable, mais elle peut aussi t'exposer quand les autres ne répondent pas à la même hauteur.",
+    forces: ["Passionné(e)", "Authentique", "Profond(e)"],
+    defi: "Tu peux être submergé(e) par tes émotions et réagir de façon intense là où plus de recul t'aiderait.",
+    conseil: "Apprends à canaliser ton intensité pour ne pas t'épuiser. Prends soin de ton propre réservoir émotionnel avant de tout donner."
+  },
+  C: {
+    banner: "libre",
+    emoji: "🌿",
+    title: "L'Esprit <strong>Libre</strong>",
+    tagline: "« Tu aimes à ta façon — et cette façon est tout aussi belle. »",
+    desc: "Tu as besoin d'espace et d'indépendance pour te sentir bien. Tu n'es pas froid(e) — tu es simplement quelqu'un qui a compris qu'on peut être proche sans se perdre.",
+    forces: ["Autonome", "Calme", "Équilibré(e)"],
+    defi: "Tu peux parfois éviter l'attachement profond et garder une distance qui prive tes relations de vraie intimité.",
+    conseil: "Autorise-toi à créer des liens profonds sans perdre ta liberté. S'attacher n'est pas perdre qui tu es."
+  }
+};
+
+let cur = 0;
+let answers = [];
+let chosen = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  el.style.animation = 'none'; el.offsetHeight; el.style.animation = '';
+}
+
+function startQuiz() {
+  cur = 0; answers = [];
+  showScreen('screen-quiz');
+  renderQ();
+}
+
+function renderQ(animate) {
+  const q = QUESTIONS[cur];
+  const wrap = document.getElementById('q-wrap');
+  chosen = null;
+  document.getElementById('btn-next').classList.remove('ready');
+
+  const doRender = () => {
+    document.getElementById('q-num').textContent = cur + 1;
+    document.getElementById('q-cur').textContent = cur + 1;
+    document.getElementById('q-badge-num').textContent = String(cur + 1).padStart(2, '0');
+    document.getElementById('prog-fill').style.width = ((cur + 1) / QUESTIONS.length * 100) + '%';
+    document.getElementById('q-text').textContent = q.text;
+
+    const optEl = document.getElementById('options');
+    optEl.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.innerHTML = `
+        <span class="opt-letter-box">${opt.letter}</span>
+        <span class="opt-label">${opt.text}</span>
+      `;
+      btn.addEventListener('click', () => {
+        chosen = opt.p;
+        document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('btn-next').classList.add('ready');
+        const btnNext = document.getElementById('btn-next');
+        btnNext.textContent = cur === QUESTIONS.length - 1 ? 'Voir mon profil →' : 'Suivant →';
+      });
+      optEl.appendChild(btn);
+    });
+
+    const btnNext = document.getElementById('btn-next');
+    btnNext.textContent = cur === QUESTIONS.length - 1 ? 'Voir mon profil →' : 'Suivant →';
+  };
+
+  if (animate) {
+    wrap.classList.add('q-out');
+    setTimeout(() => {
+      wrap.classList.remove('q-out');
+      doRender();
+      wrap.classList.add('q-in');
+      setTimeout(() => wrap.classList.remove('q-in'), 350);
+    }, 220);
+  } else {
+    doRender();
+  }
+}
+
+function nextQ() {
+  if (!chosen) return;
+  answers.push(chosen);
+  if (cur < QUESTIONS.length - 1) {
+    cur++;
+    renderQ(true);
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  const counts = { A: 0, B: 0, C: 0 };
+  answers.forEach(a => counts[a]++);
+  const dominant = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+  const p = PROFILES[dominant];
+
+  document.getElementById('res-banner').className = 'result-banner ' + p.banner;
+  document.getElementById('res-emoji').textContent = p.emoji;
+  document.getElementById('res-title').innerHTML = p.title;
+  document.getElementById('res-tagline').textContent = p.tagline;
+  document.getElementById('res-desc').textContent = p.desc;
+
+  document.getElementById('res-forces').innerHTML = p.forces
+    .map(f => `<div class="force-chip">${f}</div>`).join('');
+
+  document.getElementById('res-defi').textContent = p.defi;
+  document.getElementById('res-conseil').textContent = p.conseil;
+
+  showScreen('screen-result');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() { showScreen('screen-intro'); }
+</script>
+</body>
+</html>
